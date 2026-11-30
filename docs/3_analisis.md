@@ -12,7 +12,7 @@ Parte del diseño de la [Tarea 3.1](2_preparacion.md#1-entender-tarea-31) y de l
 
 ### Diagrama
 
-![Modelo de datos](../sql/Tablas.jpg)
+![Modelo de datos](Tablas.jpg)
 
 ### Conceptos del modelo
 
