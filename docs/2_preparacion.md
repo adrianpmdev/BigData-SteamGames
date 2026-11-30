@@ -62,13 +62,13 @@ Un juego sin géneros, categorías, etiquetas o idiomas no tiene filas en la tab
 |---|---|---|---|
 | Añadir procedencia | — | `fecha_captura` en todas las tablas, y `archivo_origen` y `registro_origen` en `juegos` y `excluidos` | Poder localizar cada registro limpio en su línea de la captura RAW y distinguir capturas si se guardan varias. |
 | Seleccionar columnas | `nombre`, fechas, `generos`, `categorias`, `etiquetas`, `resenas_positivas`, `resenas_negativas`, `precio_base_centimos`, `es_gratis`, `moneda`, `idiomas` de `juegos_fichas` | Solo las columnas de las tablas de salida | Quedarse solo con lo necesario para las preguntas. |
-| Convertir texto a fecha | `fecha_lanzamiento` (`"9 Sep, 2026"`), `fecha_lanzamiento_steam`, `fecha_lanzamiento_original`, `fecha_salida_acceso_anticipado` (`"2021-02-02"`) | Fechas | Poder comparar y agrupar por fecha. |
+| Convertir texto a fecha | `fecha_lanzamiento` (`\"9 Sep, 2026\"`), `fecha_lanzamiento_steam`, `fecha_lanzamiento_original`, `fecha_salida_acceso_anticipado` (`\"2021-02-02\"`) | Fechas | Poder comparar y agrupar por fecha. |
 | Elegir fecha y filtrar periodo | `fecha_lanzamiento`, `fecha_lanzamiento_steam`, `fecha_lanzamiento_original`, `fecha_salida_acceso_anticipado` | `fecha_lanzamiento` (la primera que cae en 2020–2025). Se quitan los juegos sin ninguna fecha en el periodo | La captura deja un día de margen en cada extremo. Aquí se aplica el periodo exacto con las mismas cuatro fechas que usa la ingesta. |
 | Separar listas en tablas | `generos`, `categorias`, `etiquetas` (listas) | Tablas `generos`, `categorias` y `etiquetas`, con una fila por valor | Agrupar por género o categoría sin desagregar las listas en cada análisis. Además, cada fila tiene una clave clara. |
 | Separar idiomas | `idiomas` (texto con HTML: `English<strong>*</strong>, French`) | Tabla `idiomas`, con una fila por idioma y si también está doblado a ese idioma | La pregunta 4 necesita cuántos idiomas tiene cada juego y cuáles son los más frecuentes. Los marcados con `*` también están doblados. |
 | Unificar valores | `nombre`, `generos`, `categorias`, `etiquetas`, `idiomas` | Valores sin espacios sobrantes y con el mismo formato | Evitar que el mismo valor cuente como dos distintos. |
 | Completar el precio | `precio_base_centimos`, `es_gratis` | `precio_base_centimos` = 0 en juegos gratis | Los juegos gratis no traen precio. Con 0 tienen un valor comparable y se identifican fácilmente. |
-| Tratar valores ausentes | Listas vacías (`generos`, `categorias`, `etiquetas`), `idiomas` nulo y juegos de pago sin precio | Sin filas en la tabla correspondiente y `precio_base_centimos` nulo | Distinguir "sin dato" de un valor real (p. ej. no poner precio 0 a un juego de pago). |
+| Tratar valores ausentes | Listas vacías (`generos`, `categorias`, `etiquetas`), `idiomas` nulo y juegos de pago sin precio | Sin filas en la tabla correspondiente y `precio_base_centimos` nulo | Distinguir \"sin dato\" de un valor real (p. ej. no poner precio 0 a un juego de pago). |
 
 <br><br>
 
@@ -83,12 +83,12 @@ Código: `scripts/2_diagnostico.py`, sobre la captura de `data/raw/2026-11-18/`.
 | Comprobación | Resultado | Conclusión |
 |---|---|---|
 | Filas y columnas de cada archivo | `juegos_lista` 201.397 × 4 · `juegos_periodo` 81.597 × 6 · `juegos_fichas` 81.282 × 17 · `juegos_descartados` 120.115 × 4 | `juegos_fichas` es la base de la tabla `juegos`. |
-| Tipos de datos | Fechas como texto en dos formatos (`"18 Mar, 2020"` en la tienda e ISO en Steam). `precio_base_centimos` es decimal por los nulos. Listas como `object`. `idiomas` es texto con HTML. | Hay que convertir las fechas y pasar el precio a entero. |
+| Tipos de datos | Fechas como texto en dos formatos (`\"18 Mar, 2020\"` en la tienda e ISO en Steam). `precio_base_centimos` es decimal por los nulos. Listas como `object`. `idiomas` es texto con HTML. | Hay que convertir las fechas y pasar el precio a entero. |
 | Valores ausentes (nulos, listas vacías y textos vacíos) | Precio, descuento y moneda: 13.001 nulos. Fecha original: 75.136. `idiomas`: 109. Listas vacías: 70 en géneros, 52 en categorías y 15 en etiquetas. | Precio nulo → 0 en los juegos gratis. La fecha original solo existe en juegos con acceso anticipado. Las listas vacías no generan filas en `generos`, `categorias` y `etiquetas`. |
 | Filas repetidas | 0 en los 4 archivos | Nada que eliminar. |
 | `appid` repetido (clave candidata) | 0 en los 4 archivos | `appid` es una clave válida. |
 | Cuadre entre archivos (lista, periodo, fichas y descartados) | 0 discrepancias: 201.397 = 81.597 en periodo + 119.800 descartados, y 81.597 = 81.282 fichas + 315 descartados | La captura está completa: no queda nada pendiente. |
-| Géneros, categorías y etiquetas distintos y variantes de un mismo valor | 30 géneros, 63 categorías y 429 etiquetas, sin variantes. "Free To Play" (9.894) y "Early Access" (7.351) aparecen como géneros. | No hace falta unificar valores. Esos dos géneros no son temáticos. |
+| Géneros, categorías y etiquetas distintos y variantes de un mismo valor | 30 géneros, 63 categorías y 429 etiquetas, sin variantes. \"Free To Play\" (9.894) y \"Early Access\" (7.351) aparecen como géneros. | No hace falta unificar valores. Esos dos géneros no son temáticos. |
 | Moneda | EUR 68.279 · vacía 13.001 · USD 2 | Hay 2 precios que no están en euros. |
 | Fichas que no son juegos | 64 en total: 19 herramientas sin género ni modo de juego, 15 herramientas por el nombre (servidores dedicados, mod tools, SDK, artbooks, bandas sonoras) y 40 demos publicadas como juego (algunas cumplen dos reglas) | Steam las clasifica como juego, pero no lo son: se excluyen en la transformación. |
 | Precio y `es_gratis` coherentes | 3 gratis con precio · 158 de pago sin precio · 0 de pago con precio ≤ 0 · 0 descuentos fuera de 0–100 | 161 juegos tienen el precio incoherente con `es_gratis`. |
@@ -121,7 +121,7 @@ Se aplican en este orden. Si un juego cumple varias reglas de exclusión, cuenta
 | # | Condición | Acción | Motivo | Juegos |
 |---|---|---|---|---|
 | 1 | Ninguna de sus cuatro fechas cae entre el 01/01/2020 y el 31/12/2025 | Excluir (`fuera_periodo`) | Solo entraron por el día de margen de la ingesta. | 70 |
-| 2 | Sin género y sin más categoría que Family Sharing, o con "Dedicated Server", "Mod Tools", "SDK", "Artbook", "Soundtrack" o "Demo" en el nombre | Excluir (`no_es_juego`) | Herramientas, servidores, artbooks, bandas sonoras y demos que Steam clasifica como juego. | 64 |
+| 2 | Sin género y sin más categoría que Family Sharing, o con \"Dedicated Server\", \"Mod Tools\", \"SDK\", \"Artbook\", \"Soundtrack\" o \"Demo\" en el nombre | Excluir (`no_es_juego`) | Herramientas, servidores, artbooks, bandas sonoras y demos que Steam clasifica como juego. | 64 |
 | 3 | Precio en otra moneda, gratis con precio o de pago sin precio, con 10 reseñas o menos | Excluir (`precio_anomalo`) | Precio no fiable en juegos sin peso en el análisis. | 61 |
 | 4 | De pago sin precio y género Free To Play | Excluir (`precio_anomalo`) | Revisados en Steam: playtests o juegos que ya no existen. | 8 |
 | 5 | Gratis sin precio, o gratis con precio y género Free To Play | Precio 0 | Los juegos gratis no traen precio, y los de Capcom traen el precio de un pack. | 12.795 |
@@ -129,7 +129,7 @@ Se aplican en este orden. Si un juego cumple varias reglas de exclusión, cuenta
 | 7 | Fechas en texto | Convertir a fecha y asignar la primera que cae en el periodo | Una sola fecha comparable por juego. | 81.079 |
 | 8 | Texto de idiomas con HTML | Una fila por idioma en `idiomas`, con `audio` si lleva `*`. Sin filas si declara 100 idiomas o más | Los juegos que marcan (casi) todos los idiomas de Steam no reflejan su traducción real. | 1.751 sin filas |
 | 9 | Listas de géneros, categorías y etiquetas | Una fila por valor en su tabla. Las listas vacías no generan filas | Agrupar por valor sin desplegar las listas en cada análisis. | 81.079 |
-| 10 | Nombre con espacios al principio o al final (p. ej. `"Oh My Girl "`) | Quitar esos espacios | Buscar y comparar nombres sin espacios sobrantes. Ningún nombre queda repetido al quitarlos. | 70 |
+| 10 | Nombre con espacios al principio o al final (p. ej. `\"Oh My Girl \"`) | Quitar esos espacios | Buscar y comparar nombres sin espacios sobrantes. Ningún nombre queda repetido al quitarlos. | 70 |
 
 ### Procedencia y excluidos
 
@@ -160,20 +160,20 @@ Al desplegar las listas cambia la unidad de observación: en `juegos` cada fila 
 
 | Juego | Campo | Antes (RAW) | Después |
 |---|---|---|---|
-| Kirchhoff's Revenge (801120) | Fecha | `"31 Dec, 2019"` (tienda) | 01/01/2020 (fecha de Steam, la primera dentro del periodo) |
+| Kirchhoff's Revenge (801120) | Fecha | `\"31 Dec, 2019\"` (tienda) | 01/01/2020 (fecha de Steam, la primera dentro del periodo) |
 | Kirchhoff's Revenge (801120) | Precio | vacío, `es_gratis` = true | 0 |
 | Capcom Arcade Stadium (1515950) | Precio | 5999, `es_gratis` = true | 0 |
-| Dictators:No Peace Countryballs (1139890) | Idiomas | `"English<strong>*</strong>, French<strong>*</strong>, …"` | 11 filas en `idiomas`, todas con `audio` = true |
+| Valheim (892970) | Idiomas | `\"English, French, German, Spanish - Spain, …\"` | 14 filas en `idiomas`, todas con `audio` = false |
 
 ### Ejemplo del resultado
 
-Dictators:No Peace Countryballs (1139890) en `juegos`:
+Valheim (892970) en `juegos`:
 
 | appid | fecha_captura | nombre | fecha_lanzamiento | resenas_positivas | resenas_negativas | precio_base_centimos | archivo_origen | registro_origen |
 |---|---|---|---|---|---|---|---|---|
-| 1139890 | 2026-11-18 | Dictators:No Peace Countryballs | 2020-01-01 | 5885 | 360 | 109 | data/raw/2026-11-18/juegos_fichas.jsonl | 3925 |
+| 892970 | 2026-11-18 | Valheim | 2021-02-02 | 528201 | 37384 | 2999 | data/raw/2026-11-18/juegos_fichas.jsonl | 1713 |
 
-Y en las tablas hijas: 4 filas en `generos` (Casual, Indie, Simulation, Strategy), 2 en `categorias` (Family Sharing, Single-player), 8 en `etiquetas` y 11 en `idiomas` (English, French, German…).
+Y en las tablas hijas: 4 filas en `generos` (Action, Adventure, Indie, RPG), 17 en `categorias`, 20 en `etiquetas` y 14 en `idiomas` (English, French, German…).
 
 <br><br>
 
@@ -235,7 +235,7 @@ En `data/processed/2026-11-18/`, en formato Parquet (7,8 MB en total). Parquet g
 ### Ejecución
 
 - **Captura original:** `data/raw/2026-11-18/juegos_fichas.jsonl` (81.282 registros).
-- **Dependencias:** Python 3.15 con pandas 3.1.1 y pyarrow 26.0.1, con las versiones fijadas en `requirements.txt`. El entorno se crea con `python scripts/0_entorno.py` y se activa con `.venv\Scripts\Activate.ps1`.
+- **Dependencias:** Python 3.15 con pandas 3.1.1 y pyarrow 26.0.1, con las versiones fijadas en `requirements.txt`. El entorno se crea con `python scripts/0_entorno.py` y se activa con `.venv\\Scripts\\Activate.ps1`.
 - **Comandos**, desde la raíz del repositorio y con el entorno activado:
 
 ```
@@ -252,10 +252,10 @@ La transformación sobrescribe las tablas de `data/processed/2026-11-18/` cada v
 - **Los juegos recientes tienen menos reseñas:** la mediana baja de 25 en 2020 a 12 en 2025. Hay que comparar dentro de cada año o tenerlo en cuenta.
 - **Las reseñas están muy concentradas:** el 1 % de los juegos acumula el 75 % de las reseñas. Las medianas representan mejor al juego típico que las medias.
 - **Muchos juegos tienen pocas reseñas:** el 37 % tiene menos de 10, así que su % positivo es poco fiable.
-- **"Free To Play" y "Early Access" aparecen como géneros** (9.846 y 7.307 juegos), aunque no son temáticos.
+- **\"Free To Play\" y \"Early Access\" aparecen como géneros** (9.846 y 7.307 juegos), aunque no son temáticos.
 - **Call of Duty® agrupa varios juegos** y suma 812.352 reseñas, que pesan mucho en sus géneros.
 - **El precio es el actual en la tienda de España**, no el de lanzamiento.
 - **Los idiomas los declara el desarrollador:** no se puede comprobar que el juego esté traducido de verdad.
 - **Acceso anticipado:** se usa la primera fecha dentro del periodo. Los juegos que llevan años en acceso anticipado (791 tienen la fecha original antes de 2020) acumulan más reseñas.
 - **2020 fue un año atípico** por la COVID.
-- **Las reglas de "no es un juego" usan el nombre:** una herramienta o demo sin esas palabras en el nombre puede seguir en los datos.
+- **Las reglas de \"no es un juego\" usan el nombre:** una herramienta o demo sin esas palabras en el nombre puede seguir en los datos.
