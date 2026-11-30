@@ -151,14 +151,10 @@ def main() -> None:
     for nombre, tabla in tablas.items():
         tabla.to_csv(dir_csv / f"{nombre}{EXTENSION_CSV}", index=False, date_format=FORMATO_FECHA_CSV, encoding="utf-8")
 
-    # Valores de control: filas por tabla, suma de reseñas positivas y juegos sin precio.
+    # Valores de control: filas por tabla.
     print(f"{'=' * ANCHO_TITULO}\nCSV DE CARGA ({dir_csv.relative_to(RAIZ).as_posix()})\n{'=' * ANCHO_TITULO}")
     for nombre, tabla in tablas.items():
         print(f"  {nombre + EXTENSION_CSV:20} {formatear_numero(len(tabla)):>10} filas")
-
-    juegos = tablas["juegos"]
-    print(f"\n  Suma de reseñas positivas: {formatear_numero(int(juegos['resenas_positivas'].sum()))}")
-    print(f"  Juegos sin precio:         {formatear_numero(int(juegos['precio_base_centimos'].isna().sum()))}")
 
 
 if __name__ == "__main__":
