@@ -2,6 +2,8 @@
 
 1. [Modelar (Tarea 4.1)](#1-modelar-tarea-41)
 2. [Cargar (Tarea 4.2)](#2-cargar-tarea-42)
+3. [Analizar (Tarea 4.3)](#3-analizar-los-datos-con-sql-tarea-43)
+4. [Interpretar y presentar una medida (Tarea 4.4)](#4-interpretar-y-presentar-una-medida-tarea-44)
 
 <br><br>
 
@@ -144,3 +146,180 @@ No hay diferencias que justificar: todos los valores coinciden con los esperados
 |---|---|
 | Dentro de la transacción | 1 |
 | Tras `ROLLBACK` | 2999 |
+
+<br><br>
+
+## 3. Analizar los datos con SQL (Tarea 4.3)
+
+Se han realizado cinco consultas SQL para responder a las preguntas del proyecto sobre los videojuegos de Steam lanzados entre 2020 y 2025. El análisis utiliza la captura del 18/11/2026 y las tablas preparadas en PostgreSQL. Para medir la recepción de los juegos se utiliza la puntuación de Wilson, considerando únicamente los títulos con al menos 10 reseñas.
+
+### 3.1. ¿Qué géneros tienen mejor relación entre éxito y competencia?
+
+Se compara el número de juegos de cada género con su mediana de puntuación de Wilson. Indie presenta la mediana más alta, con 70,21 puntos, seguido de Adventure (69,58) y RPG (69,39). Sin embargo, Indie también es el género con mayor competencia, con 57.977 juegos registrados. En el extremo inferior se encuentra Massively Multiplayer, cuya mediana es de 54,12 puntos.
+
+Estos resultados muestran que algunos géneros tienen una recepción más favorable, pero también que una buena puntuación no implica necesariamente una menor competencia.
+
+### 3.2. ¿Cómo ha evolucionado el número de lanzamientos de cada género entre 2020 y 2025?
+
+Se contabilizan los lanzamientos por género y año, incluyendo los juegos independientemente de sus reseñas. Indie es el género con más lanzamientos durante todo el periodo, pasando de 6.908 en 2020 a 14.535 en 2025. También se observa un crecimiento importante en Casual, Adventure y Action.
+
+El aumento de lanzamientos indica una expansión de la oferta de videojuegos en estos géneros, aunque también puede implicar una mayor competencia.
+
+**Validación independiente:** se han contado los juegos Indie por año a partir de los CSV preparados `juegos.csv` y `generos.csv`, relacionándolos por `appid` y `fecha_captura`. Los seis resultados coinciden con la consulta SQL, sin diferencias.
+
+### 3.3. ¿Qué rango de precio tiene mejor éxito en cada género?
+
+Se agrupan los juegos por género y por seis rangos de precio, utilizando el precio base de la tienda española en la captura. Se excluyen los 69 juegos sin precio disponible.
+
+El rango de 20 a 29,99 € presenta la mediana de Wilson más alta en la mayoría de los géneros. Por ejemplo, alcanza 77,72 puntos en Adventure, 76,98 en Indie y 74,83 en RPG. En Racing y Sports destaca el rango de 10 a 19,99 €.
+
+Esto muestra una asociación entre determinados rangos de precio y una mejor recepción de los usuarios. No obstante, la puntuación de Wilson mide la valoración mediante reseñas, no las ventas ni la rentabilidad.
+
+### 3.4. ¿Qué características de diseño se asocian con un mayor éxito?
+
+Se comparan las medianas de Wilson de los juegos con y sin determinadas características: un jugador, multijugador, cooperativo, competitivo, realidad virtual y contenido de la comunidad. Se excluyen los 51 juegos sin categorías.
+
+Las diferencias más positivas aparecen en los juegos de un jugador (70,02 frente a 60,98 puntos) y en los que incluyen contenido de la comunidad (77,96 frente a 69,08). En cambio, las características multijugador, cooperativa, competitiva y de realidad virtual presentan medianas inferiores a las de los juegos sin ellas.
+
+Los resultados muestran asociaciones descriptivas, pero no permiten afirmar que estas características causen un mayor o menor éxito.
+
+### 3.5. ¿Qué idiomas son los más usados y cuáles se asocian con más éxito?
+
+Se contabilizan los juegos que incluyen textos en cada idioma y se calcula su mediana de Wilson. Se consideran los idiomas presentes en al menos 1.000 juegos y se excluyen los 1.842 juegos sin registros de idiomas.
+
+English es el idioma más extendido, con 75.135 juegos, aunque su mediana es de 69,90 puntos. Entre los idiomas con medianas más elevadas destacan Portuguese - Brazil (74,28), Traditional Chinese (73,89) y Japanese (73,82).
+
+La presencia de un idioma no garantiza un mayor éxito, pero los resultados permiten identificar diferencias de recepción entre los idiomas disponibles. Un juego puede aparecer en varios idiomas, por lo que los grupos no son independientes.
+
+### 3.6. Consideraciones generales
+
+Las consultas permiten observar tendencias en el catálogo de Steam y comparar géneros, precios y características de diseño. Las relaciones entre tablas se realizan mediante `appid` y `fecha_captura`, respetando la estructura del modelo.
+
+Un mismo juego puede aparecer en varios géneros, categorías o idiomas. Por ello, los resultados de estos grupos no deben sumarse como si fueran categorías excluyentes.
+
+El análisis presenta algunas limitaciones: las reseñas no representan las ventas ni los beneficios; los juegos recientes han tenido menos tiempo para acumular valoraciones; el precio corresponde a la captura y no necesariamente al lanzamiento; y las asociaciones observadas no demuestran causalidad.
+
+En conjunto, Indie, Adventure y RPG presentan medianas de recepción elevadas, aunque Indie también tiene una competencia considerable. Los resultados sirven como orientación para identificar oportunidades de desarrollo, pero no constituyen una garantía de éxito comercial.
+
+<br><br>
+
+## 4. Interpretar y presentar una medida (Tarea 4.4)
+
+### 4.1. Selección de la medida
+
+Se selecciona la mediana de la puntuación de Wilson de los juegos del género Indie, recuperando la Pregunta 1 de la Tarea 4.3.
+
+El resultado obtenido es **70,21 puntos sobre 100**. Esta medida permite evaluar la recepción de los juegos Indie a partir de sus reseñas y es útil para comparar géneros dentro del objetivo del proyecto.
+
+### 4.2. Definición de la medida
+
+La puntuación de Wilson representa el límite inferior del intervalo de confianza del porcentaje de reseñas positivas, con un nivel de confianza del 95 %. Se utiliza en lugar del porcentaje positivo simple porque tiene en cuenta el número total de reseñas: una puntuación basada en muchas valoraciones ofrece más información que otra basada en muy pocas.
+
+Para cada juego se calcula el total de reseñas:
+
+\[
+n = R_p + R_n
+\]
+
+\[
+p = \frac{R_p}{n}
+\]
+
+Donde:
+
+- \(R_p\): número de reseñas positivas.
+- \(R_n\): número de reseñas negativas.
+- \(n\): total de reseñas.
+- \(p\): proporción de reseñas positivas.
+- \(z = 1,96\): valor correspondiente al nivel de confianza del 95 %.
+
+La puntuación de Wilson se calcula mediante:
+
+\[
+W = 100 \cdot
+\frac{
+p+\frac{z^2}{2n}
+-z\sqrt{\frac{p(1-p)}{n}+\frac{z^2}{4n^2}}
+}{
+1+\frac{z^2}{n}
+}
+\]
+
+La medida seleccionada es la mediana de las puntuaciones de Wilson individuales de los juegos Indie:
+
+\[
+M = \operatorname{Mediana}(W_1,W_2,\ldots,W_k)
+\]
+
+**Tipo de medida:** métrica, no KPI. No se ha establecido un objetivo cuantitativo de éxito para un estudio ni una referencia externa que permita evaluar el cumplimiento de dicho objetivo. Por ello, se utiliza como indicador descriptivo de recepción de los usuarios.
+
+**Registros utilizados:**
+
+- Fuente: tabla `juegos` relacionada con `generos`.
+- Captura: 18/11/2026.
+- Periodo de lanzamiento: 2020-2025, definido durante la preparación de los datos.
+- Género: Indie.
+- Número mínimo de reseñas: 10.
+- Juegos Indie con al menos 10 reseñas: 36.591.
+
+Se incluyen los juegos Indie que cumplen el mínimo de reseñas. Los juegos con menos de 10 reseñas no participan en el cálculo de la mediana, aunque sí cuentan en el análisis de competencia de la Pregunta 1.
+
+Se excluyen los juegos que no pertenecen al género Indie, los juegos apartados durante la preparación y aquellos que no alcanzan el mínimo de reseñas. Si un juego tiene menos de 10 reseñas, su puntuación se considera insuficiente para esta medida y no se calcula.
+
+### 4.3. Comprobación e interpretación
+
+El resultado obtenido mediante SQL es una mediana de Wilson de **70,21 puntos** para el género Indie.
+
+Para validar el resultado se ha realizado un cálculo independiente utilizando los CSV preparados `juegos.csv` y `generos.csv`, sin utilizar el resultado exportado de la consulta SQL como entrada.
+
+El procedimiento consiste en:
+
+1. Relacionar ambos archivos mediante `appid` y `fecha_captura`.
+2. Seleccionar los registros del género Indie de la captura del 18/11/2026.
+3. Calcular el total de reseñas de cada juego.
+4. Excluir los juegos con menos de 10 reseñas.
+5. Calcular la puntuación de Wilson individual mediante la fórmula definida.
+6. Obtener la mediana de las puntuaciones calculadas.
+
+El cálculo independiente obtiene una mediana de 70,2144 puntos, que redondeada a dos decimales es 70,21. Por tanto, coincide con el resultado de PostgreSQL.
+
+**Interpretación:**
+
+Una mediana de 70,21 indica que la recepción de los juegos Indie típicos de la muestra es relativamente favorable según la puntuación de Wilson. Al utilizar la mediana, el resultado no queda tan condicionado por unos pocos juegos con un número extraordinariamente alto de reseñas.
+
+Este resultado, junto con los 57.977 juegos Indie totales identificados en la consulta, permite observar que el género presenta una recepción favorable, pero también una competencia elevada.
+
+**Limitaciones:**
+
+- Las reseñas representan la opinión de los usuarios que valoran los juegos, no de todos sus compradores.
+- La puntuación no mide ventas, ingresos ni rentabilidad.
+- Los juegos lanzados recientemente pueden tener menos reseñas acumuladas.
+- El mínimo de 10 reseñas reduce la influencia de muestras pequeñas, pero no elimina toda la incertidumbre.
+- La mediana resume la distribución y no representa el resultado de todos los juegos.
+- El análisis es descriptivo y no demuestra que pertenecer al género Indie provoque una mejor recepción.
+
+Por tanto, el resultado demuestra que la mediana de Wilson de los juegos Indie incluidos es 70,21 puntos. No demuestra que un nuevo juego Indie vaya a obtener esa puntuación ni que sea el género más rentable.
+
+### 4.4. Guardar y reproducir el resultado
+
+La consulta utilizada para calcular la mediana de Wilson de Indie se conserva en `sql/indicadores.sql`. El resultado se exporta en formato CSV a `reports/mediana_wilson_indie.csv`.
+
+Para reproducir el resultado:
+
+1. Conectar a PostgreSQL utilizando la base de datos `catalogo_steam`.
+2. Ejecutar la carga de los datos preparados mediante `sql/cargar.sql`.
+3. Ejecutar la consulta de `sql/indicadores.sql`.
+4. Exportar el resultado a CSV.
+5. Comparar el valor obtenido con el resultado documentado de 70,21 puntos.
+
+La exportación puede realizarse desde `psql` mediante el comando `\copy`, utilizando la consulta del indicador:
+
+```sql
+\copy (SELECT ...) TO 'reports/mediana_wilson_indie.csv' WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8');
+```
+
+La consulta completa debe sustituir el contenido de `SELECT ...`.
+
+Para comprobar que una nueva carga no introduce duplicados, se utiliza el procedimiento de `sql/cargar.sql` y las verificaciones de `sql/comprobar_carga.sql`. La carga sustituye los registros de la captura correspondiente antes de volver a importarlos, manteniendo las claves primarias y los recuentos esperados.
+
+El procedimiento debe producir nuevamente la mediana de 70,21 puntos y conservar los recuentos de la captura, sin duplicados ni diferencias inesperadas.
