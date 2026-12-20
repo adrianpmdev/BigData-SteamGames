@@ -1,0 +1,72 @@
+genero,rango_precio,juegos_totales,juegos_con_10_resenas,mediana_puntuacion
+Action,0. Gratis,5222,4567,63.98
+Action,1. Menos de 5 €,13574,5816,66.69
+Action,"2. De 5 a 9,99 €",6913,4084,69.90
+Action,"3. De 10 a 19,99 €",4786,3755,73.40
+Action,"4. De 20 a 29,99 €",1073,927,74.44
+Action,5. 30 € o más,859,793,68.50
+Adventure,0. Gratis,4772,4252,66.47
+Adventure,1. Menos de 5 €,12731,6427,65.45
+Adventure,"2. De 5 a 9,99 €",7471,4788,69.99
+Adventure,"3. De 10 a 19,99 €",5985,4780,74.75
+Adventure,"4. De 20 a 29,99 €",1274,1096,77.72
+Adventure,5. 30 € o más,839,739,71.37
+Casual,0. Gratis,5781,5099,66.69
+Casual,1. Menos de 5 €,18742,8924,68.86
+Casual,"2. De 5 a 9,99 €",7604,4589,69.87
+Casual,"3. De 10 a 19,99 €",4298,3101,73.30
+Casual,"4. De 20 a 29,99 €",684,509,76.60
+Casual,5. 30 € o más,536,417,53.83
+Early Access,0. Gratis,1167,998,59.58
+Early Access,1. Menos de 5 €,2374,835,61.79
+Early Access,"2. De 5 a 9,99 €",1846,923,65.22
+Early Access,"3. De 10 a 19,99 €",1577,1117,70.45
+Early Access,"4. De 20 a 29,99 €",271,214,74.32
+Early Access,5. 30 € o más,53,40,71.19
+Free To Play,0. Gratis,9713,8507,65.66
+Free To Play,1. Menos de 5 €,72,55,69.00
+Free To Play,"2. De 5 a 9,99 €",28,24,75.82
+Free To Play,"3. De 10 a 19,99 €",29,26,72.71
+Free To Play,"4. De 20 a 29,99 €",4,4,84.39
+Indie,0. Gratis,8691,7704,67.33
+Indie,1. Menos de 5 €,26588,12806,67.75
+Indie,"2. De 5 a 9,99 €",12562,7837,71.94
+Indie,"3. De 10 a 19,99 €",8152,6636,75.51
+Indie,"4. De 20 a 29,99 €",1319,1136,76.98
+Indie,5. 30 € o más,634,441,54.81
+Massively Multiplayer,0. Gratis,870,826,53.19
+Massively Multiplayer,1. Menos de 5 €,353,212,53.95
+Massively Multiplayer,"2. De 5 a 9,99 €",209,130,51.17
+Massively Multiplayer,"3. De 10 a 19,99 €",149,113,60.87
+Massively Multiplayer,"4. De 20 a 29,99 €",44,31,63.98
+Massively Multiplayer,5. 30 € o más,33,31,65.04
+Racing,0. Gratis,424,377,64.61
+Racing,1. Menos de 5 €,1249,551,63.98
+Racing,"2. De 5 a 9,99 €",574,301,68.26
+Racing,"3. De 10 a 19,99 €",369,269,72.84
+Racing,"4. De 20 a 29,99 €",109,91,69.15
+Racing,5. 30 € o más,210,189,50.84
+RPG,0. Gratis,2397,2147,62.80
+RPG,1. Menos de 5 €,4939,2376,65.53
+RPG,"2. De 5 a 9,99 €",3653,2320,69.87
+RPG,"3. De 10 a 19,99 €",3363,2772,74.12
+RPG,"4. De 20 a 29,99 €",726,637,74.83
+RPG,5. 30 € o más,578,529,71.48
+Simulation,0. Gratis,2307,2110,64.21
+Simulation,1. Menos de 5 €,6698,3610,61.46
+Simulation,"2. De 5 a 9,99 €",4152,2876,65.68
+Simulation,"3. De 10 a 19,99 €",3373,2728,71.49
+Simulation,"4. De 20 a 29,99 €",821,711,74.44
+Simulation,5. 30 € o más,594,519,61.41
+Sports,0. Gratis,452,395,62.69
+Sports,1. Menos de 5 €,1227,605,61.91
+Sports,"2. De 5 a 9,99 €",736,413,65.36
+Sports,"3. De 10 a 19,99 €",497,377,72.14
+Sports,"4. De 20 a 29,99 €",170,142,70.39
+Sports,5. 30 € o más,274,264,54.81
+Strategy,0. Gratis,2470,2132,60.78
+Strategy,1. Menos de 5 €,6133,2538,67.37
+Strategy,"2. De 5 a 9,99 €",3650,2235,69.26
+Strategy,"3. De 10 a 19,99 €",2761,2164,72.68
+Strategy,"4. De 20 a 29,99 €",636,555,73.62
+Strategy,5. 30 € o más,455,422,58.97

@@ -1,8 +1,13 @@
 -- ============================================================================ --
 -- Consultas de análisis sobre la captura 2026-11-18 en catalogo_steam.         --
 --                                                                              --
--- Ejecutar desde psql, con la base catalogo_steam ya cargada (sql/cargar.sql). --
+-- Ejecutar desde la raíz del proyecto:  \i sql/4_consultas.sql                   --
+-- Cada consulta guarda su resultado en un CSV de reports/ (no se muestra por   --
+-- pantalla). Con la base catalogo_steam ya cargada (sql/cargar.sql).           --
 -- ============================================================================ --
+
+\encoding UTF8
+\pset format csv
 
 -- ---------------------------------------------------------------------------- --
 -- Pregunta 1: ¿Qué géneros tienen mejor relación entre éxito y competencia?    --
@@ -15,6 +20,8 @@
 -- Cada juego cuenta en todos sus géneros. Los géneros se solapan, así que las  --
 -- filas no suman 81.079. Se incluyen los 12 géneros con más de 1.000 juegos.   --
 -- ---------------------------------------------------------------------------- --
+
+\o reports/pregunta_1_generos.csv
 
 SELECT g.genero,
        COUNT(*)            AS juegos_totales,
@@ -51,6 +58,8 @@ WHERE g.genero IN ('Indie', 'Casual', 'Adventure', 'Action', 'Simulation', 'Stra
 GROUP BY g.genero
 ORDER BY mediana_puntuacion DESC;
 
+\o
+
 -- ---------------------------------------------------------------------------- --
 -- Pregunta 2: ¿Cómo ha evolucionado el número de lanzamientos de cada género   --
 --             entre 2020 y 2025?                                               --
@@ -59,6 +68,8 @@ ORDER BY mediana_puntuacion DESC;
 -- lanzamiento. Cada juego cuenta en todos sus géneros, así que las filas no    --
 -- suman el total de cada año. Se incluyen los mismos 12 géneros que en la 1.   --
 -- ---------------------------------------------------------------------------- --
+
+\o reports/pregunta_2_lanzamientos.csv
 
 SELECT g.genero,
        COUNT(*) FILTER (WHERE EXTRACT(YEAR FROM j.fecha_lanzamiento) = 2020) AS lanzamientos_2020,
@@ -78,6 +89,8 @@ WHERE j.fecha_captura = DATE '2026-11-18'
 GROUP BY g.genero
 ORDER BY lanzamientos_2025 DESC;
 
+\o
+
 -- ---------------------------------------------------------------------------- --
 -- Pregunta 3: ¿Qué rango de precio tiene mejor éxito en cada género?           --
 --                                                                              --
@@ -87,6 +100,8 @@ ORDER BY lanzamientos_2025 DESC;
 -- Wilson (0-100) de los juegos con 10 o más reseñas. Cada juego cuenta en      --
 -- todos sus géneros.                                                           --
 -- ---------------------------------------------------------------------------- --
+
+\o reports/pregunta_3_precio.csv
 
 SELECT g.genero,
        CASE
@@ -129,6 +144,8 @@ WHERE g.genero IN ('Indie', 'Casual', 'Adventure', 'Action', 'Simulation', 'Stra
 GROUP BY g.genero, rango_precio
 ORDER BY g.genero, rango_precio;
 
+\o
+
 -- ---------------------------------------------------------------------------- --
 -- Pregunta 4a: ¿Qué modos de juego, realidad virtual y contenido de la         --
 --              comunidad se asocian con un mayor éxito?                        --
@@ -143,6 +160,8 @@ ORDER BY g.genero, rango_precio;
 -- Se excluyen los 51 juegos sin categorías. Un juego puede tener varias        --
 -- características, así que cuenta en varias filas.                             --
 -- ---------------------------------------------------------------------------- --
+
+\o reports/pregunta_4a_caracteristicas.csv
 
 SELECT v.caracteristica,
        CASE WHEN v.tiene THEN 'Con' ELSE 'Sin' END AS grupo,
@@ -194,6 +213,8 @@ CROSS JOIN LATERAL (VALUES ('Un jugador',                 t.un_jugador),
 GROUP BY v.caracteristica, v.tiene
 ORDER BY v.caracteristica, v.tiene DESC;
 
+\o
+
 -- ---------------------------------------------------------------------------- --
 -- Pregunta 4b: ¿Qué idiomas son los más usados y cuáles se asocian con más     --
 --              éxito?                                                          --
@@ -203,6 +224,8 @@ ORDER BY v.caracteristica, v.tiene DESC;
 -- reseñas. Se incluyen los idiomas con 1.000 juegos o más. Un juego cuenta en  --
 -- todos sus idiomas. Se excluyen los 1.842 juegos sin filas en idiomas.        --
 -- ---------------------------------------------------------------------------- --
+
+\o reports/pregunta_4b_idiomas.csv
 
 SELECT i.idioma,
        COUNT(*)            AS juegos_totales,
@@ -233,3 +256,7 @@ JOIN catalogo_steam.idiomas i
 GROUP BY i.idioma
 HAVING COUNT(*) >= 1000
 ORDER BY juegos_totales DESC;
+
+\o
+
+\pset format aligned
