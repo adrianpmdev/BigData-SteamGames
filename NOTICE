@@ -1,0 +1,35 @@
+
+BigData-SteamGames
+
+EXCLUSIONS
+
+The MIT License (see LICENSE) applies only to the source code of this
+project. It does NOT cover:
+
+1. Steam platform, API and data
+
+   Valve Corporation owns the Steam platform, its name, logos, trademarks
+   and related services. Data collected through Steam's Web API and store
+   services for this project, including game listings, titles, metadata,
+   genres, categories, community tags, positive and negative review counts,
+   prices and supported languages, is not licensed under this project's
+   MIT License.
+
+   Rights in game-specific content and materials remain with their
+   respective developers, publishers or other rights holders, as applicable.
+
+   This project is not affiliated with, sponsored by or endorsed by Valve
+   Corporation or those rights holders.
+
+2. Third-party libraries and services
+
+   Third-party components and services used by this project remain subject
+   to their own licenses and terms. These include pandas 3.1.1,
+   Matplotlib 3.11.2, PyArrow 26.0.1, Streamlit 1.67.0, PostgreSQL and
+   the Steam Web API.
+
+   Any additional dependencies, SDKs, fonts and icons retain their own
+   licenses and terms.
+
+For any questions, contact the author through
+https://github.com/adrianpmdev
