@@ -11,7 +11,7 @@
 
 Cómo se organizan las tablas preparadas en PostgreSQL y por qué.
 
-Parte del diseño de la [Tarea 3.1](2_preparacion.md#1-entender-tarea-31) y de las tablas validadas en la [Tarea 3.4](2_preparacion.md#4-validar-y-guardar-tarea-34), en `data/processed/2026-11-18/`. Código: `sql/esquema.sql`, en el esquema `catalogo_steam`.
+Parte del diseño de la [Tarea 3.1](2_preparacion.md#1-entender-tarea-31) y de las tablas validadas en la [Tarea 3.4](2_preparacion.md#4-validar-y-guardar-tarea-34), en `data/processed/2026-11-18/`. Código: `sql/1_esquema.sql`, en el esquema `catalogo_steam`.
 
 ### Diagrama
 
@@ -100,7 +100,7 @@ Las tablas hijas llegan a su línea a través de `(appid, fecha_captura)` en `ju
 
 ## 2. Cargar (Tarea 4.2)
 
-Carga de la captura `2026-11-18` en PostgreSQL con `psql`, en la base y el esquema `catalogo_steam`, sobre las tablas de `sql/esquema.sql`.
+Carga de la captura `2026-11-18` en PostgreSQL con `psql`, en la base y el esquema `catalogo_steam`, sobre las tablas de `sql/1_esquema.sql`.
 
 ### Procedimiento
 
@@ -110,16 +110,16 @@ Desde la terminal, en la raíz del proyecto, conectar a la base:
 
 Ya conectado en `psql`, ejecutar desde la raíz del proyecto:
 
-    \i sql/esquema.sql     -- solo la primera vez
-    \i sql/cargar.sql
-    \i sql/comprobar_carga.sql
+    \i sql/1_esquema.sql           -- solo la primera vez
+    \i sql/2_cargar.sql
+    \i sql/3_comprobar_carga.sql
 
 Las credenciales se introducen en `psql` al conectar y no aparecen en el repositorio.
 
 ### Estrategia de carga
 
 - Cada fila lleva su `fecha_captura`, que forma parte de la clave primaria. Una captura nueva se añade sin tocar las anteriores, así que el histórico se conserva.
-- Repetir la misma captura: `cargar.sql` borra antes las filas de esa fecha en orden de dependencias y vuelve a importar todo en una transacción. No quedan duplicados ni cargas a medias.
+- Repetir la misma captura: `2_cargar.sql` borra antes las filas de esa fecha en orden de dependencias y vuelve a importar todo en una transacción. No quedan duplicados ni cargas a medias.
 - Lo que se sustituye: solo la versión anterior de esa misma `fecha_captura`. Si hubiera que conservarla, habría que archivarla antes o usar otra fecha.
 
 ### Comprobaciones
@@ -152,6 +152,18 @@ No hay diferencias que justificar: todos los valores coinciden con los esperados
 ## 3. Analizar los datos con SQL (Tarea 4.3)
 
 Se han realizado cinco consultas SQL para responder a las preguntas del proyecto sobre los videojuegos de Steam lanzados entre 2020 y 2025. El análisis utiliza la captura del 18/11/2026 y las tablas preparadas en PostgreSQL. Para medir la recepción de los juegos se utiliza la puntuación de Wilson, considerando únicamente los títulos con al menos 10 reseñas.
+
+Las consultas están en `sql/4_consultas.sql`. Cada una guarda su resultado en un CSV de `reports/`. Para regenerarlos, desde la raíz del proyecto y con la base cargada, ejecutar en `psql`:
+
+    \i sql/4_consultas.sql
+
+| Consulta | Pregunta | Resultado exportado |
+|---|---|---|
+| 1 | Géneros: éxito y competencia | `reports/pregunta_1_generos.csv` |
+| 2 | Lanzamientos por género y año | `reports/pregunta_2_lanzamientos.csv` |
+| 3 | Rango de precio y éxito por género | `reports/pregunta_3_precio.csv` |
+| 4a | Modos de juego, realidad virtual y contenido de la comunidad | `reports/pregunta_4a_caracteristicas.csv` |
+| 4b | Idiomas más usados y su éxito | `reports/pregunta_4b_idiomas.csv` |
 
 ### 3.1. ¿Qué géneros tienen mejor relación entre éxito y competencia?
 
@@ -191,7 +203,38 @@ English es el idioma más extendido, con 75.135 juegos, aunque su mediana es de 
 
 La presencia de un idioma no garantiza un mayor éxito, pero los resultados permiten identificar diferencias de recepción entre los idiomas disponibles. Un juego puede aparecer en varios idiomas, por lo que los grupos no son independientes.
 
-### 3.6. Consideraciones generales
+### 3.6. Comprobación de los JOIN
+
+Las cinco consultas unen `juegos` con una tabla hija por `appid` y `fecha_captura`. Se comprueba que la unión no pierde ni duplica filas.
+
+| Tabla | Filas | Filas tras unir con `juegos` | Juegos sin filas en la tabla | Consultas |
+|---|---|---|---|---|
+| `generos` | 236.231 | 236.231 | 50 | 1, 2 y 3 |
+| `categorias` | 392.094 | 392.094 | 51 | 4a |
+| `idiomas` | 333.369 | 333.369 | 1.842 | 4b |
+
+- **No se pierden filas:** cada fila de una tabla hija tiene su juego en `juegos`, por la clave foránea.
+- **No se duplican filas:** la clave de `juegos` es única por captura y las consultas filtran una sola captura.
+- **Los juegos sin filas** quedan fuera de la consulta que usa esa tabla. Son los mismos que la preparación ya contaba como sin dato.
+- **Un juego en varios géneros** aparece una vez por género. No es una duplicación inesperada, es la unidad de observación de las tablas hijas.
+- **Cuadre de la consulta 1:** la suma de `juegos_totales` de los 12 géneros es 236.099, igual que las filas de `generos` de esos 12 géneros.
+
+### 3.7. Operaciones SQL usadas y no usadas
+
+| Operación | Uso | Motivo |
+|---|---|---|
+| `WHERE` | Sí | Fija la captura, los 12 géneros principales y los juegos con precio. |
+| `JOIN` | Sí | Une `juegos` con `generos`, `categorias` e `idiomas`. |
+| `COUNT` y `PERCENTILE_CONT` | Sí | Miden la competencia y la mediana de la puntuación. |
+| `GROUP BY` y `HAVING` | Sí | Agrupan por género, rango de precio, característica e idioma. `HAVING` deja los idiomas con 1.000 juegos o más. |
+| `AVG` | No | Se usa la mediana. Las reseñas están muy concentradas y la media representa peor al juego típico. |
+| `SUM`, `MIN` y `MAX` | No | Sumar reseñas daría peso a unos pocos juegos (Call of Duty suma 812.352) y los extremos dependen de un solo juego. Ninguna pregunta los necesita. |
+| `LEFT JOIN` | No | No hace falta porque cada fila hija tiene su juego. Los juegos sin género, categoría o idioma se excluyen a propósito de cada pregunta. |
+| `UNION` | No | Cada pregunta se responde con una sola consulta. |
+| `INSERT`, `UPDATE` y `DELETE` | No | El análisis solo lee datos. Las escrituras están en la carga y en la prueba de transacción de la sección 2. |
+| Vista (`CREATE VIEW`) | No | Una consulta convencional basta para este análisis. |
+
+### 3.8. Consideraciones generales
 
 Las consultas permiten observar tendencias en el catálogo de Steam y comparar géneros, precios y características de diseño. Las relaciones entre tablas se realizan mediante `appid` y `fecha_captura`, respetando la estructura del modelo.
 
@@ -302,24 +345,24 @@ Por tanto, el resultado demuestra que la mediana de Wilson de los juegos Indie i
 
 ### 4.4. Guardar y reproducir el resultado
 
-La consulta utilizada para calcular la mediana de Wilson de Indie se conserva en `sql/indicadores.sql`. El resultado se exporta en formato CSV a `reports/mediana_wilson_indie.csv`.
+La consulta utilizada para calcular la mediana de Wilson de Indie se conserva en `sql/5_indicadores.sql`. Al ejecutarla, guarda el resultado en `reports/mediana_wilson_indie.csv`.
 
-Para reproducir el resultado:
+Para reproducir el resultado, desde la raíz del proyecto:
 
 1. Conectar a PostgreSQL utilizando la base de datos `catalogo_steam`.
-2. Ejecutar la carga de los datos preparados mediante `sql/cargar.sql`.
-3. Ejecutar la consulta de `sql/indicadores.sql`.
-4. Exportar el resultado a CSV.
-5. Comparar el valor obtenido con el resultado documentado de 70,21 puntos.
+2. Cargar los datos preparados con `\i sql/2_cargar.sql`, si no están cargados.
+3. Ejecutar `\i sql/5_indicadores.sql`.
+4. Abrir `reports/mediana_wilson_indie.csv` y comparar su fila con el resultado documentado: `2026-11-18`, `Indie`, 36.591 juegos y 70,21 puntos.
 
-La exportación puede realizarse desde `psql` mediante el comando `\copy`, utilizando la consulta del indicador:
+**Prueba de una nueva carga.** Para comprobar que repetir la carga no introduce duplicados, se ejecutan de nuevo `\i sql/2_cargar.sql`, `\i sql/3_comprobar_carga.sql` y `\i sql/5_indicadores.sql`. La carga sustituye las filas de la captura antes de volver a importarlas, así que los recuentos y el resultado deben ser los mismos.
 
-```sql
-\copy (SELECT ...) TO 'reports/mediana_wilson_indie.csv' WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8');
-```
-
-La consulta completa debe sustituir el contenido de `SELECT ...`.
-
-Para comprobar que una nueva carga no introduce duplicados, se utiliza el procedimiento de `sql/cargar.sql` y las verificaciones de `sql/comprobar_carga.sql`. La carga sustituye los registros de la captura correspondiente antes de volver a importarlos, manteniendo las claves primarias y los recuentos esperados.
-
-El procedimiento debe producir nuevamente la mediana de 70,21 puntos y conservar los recuentos de la captura, sin duplicados ni diferencias inesperadas.
+| Comprobación tras la segunda carga | Esperado | Obtenido |
+|---|---|---|
+| Filas de `juegos` | 81.079 | Pendiente de ejecutar |
+| Filas de `generos` | 236.231 | Pendiente de ejecutar |
+| Filas de `categorias` | 392.094 | Pendiente de ejecutar |
+| Filas de `etiquetas` | 1.344.486 | Pendiente de ejecutar |
+| Filas de `idiomas` | 333.369 | Pendiente de ejecutar |
+| Filas de `excluidos` | 203 | Pendiente de ejecutar |
+| Juegos Indie con 10 o más reseñas | 36.591 | Pendiente de ejecutar |
+| Mediana de Wilson de Indie | 70,21 | Pendiente de ejecutar |

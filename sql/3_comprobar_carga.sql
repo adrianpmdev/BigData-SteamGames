@@ -1,7 +1,7 @@
 -- ============================================================================ --
 -- Comprobaciones de la carga de la captura 2026-11-18 en catalogo_steam.       --
 --                                                                              --
--- Ejecutar desde la raíz del proyecto:  \i sql/comprobar_carga.sql             --
+-- Ejecutar desde la raíz del proyecto:  \i sql/3_comprobar_carga.sql           --
 -- ============================================================================ --
 
 -- ---------------------------------------------------------------------------- --

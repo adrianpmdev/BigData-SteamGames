@@ -1,9 +1,9 @@
 -- ============================================================================ --
 -- Consultas de análisis sobre la captura 2026-11-18 en catalogo_steam.         --
 --                                                                              --
--- Ejecutar desde la raíz del proyecto:  \i sql/4_consultas.sql                   --
+-- Ejecutar desde la raíz del proyecto:  \i sql/4_consultas.sql                 --
 -- Cada consulta guarda su resultado en un CSV de reports/ (no se muestra por   --
--- pantalla). Con la base catalogo_steam ya cargada (sql/cargar.sql).           --
+-- pantalla). Con la base catalogo_steam ya cargada (sql/2_cargar.sql).         --
 -- ============================================================================ --
 
 \encoding UTF8

@@ -1,7 +1,7 @@
 -- ============================================================================ --
 -- Carga de la captura 2026-11-18 en catalogo_steam.                            --
 --                                                                              --
--- Ejecutar desde la raíz del proyecto:  \i sql/cargar.sql                      --
+-- Ejecutar desde la raíz del proyecto:  \i sql/2_cargar.sql                    --
 -- Borra antes las filas de esa captura y las vuelve a cargar en una            --
 -- transacción. Las demás capturas no se tocan.                                 --
 -- ============================================================================ --
